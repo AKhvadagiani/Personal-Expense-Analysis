@@ -1,0 +1,70 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="1STMq3n9iTgVoVbbfCkb">
+    <mxGraphModel dx="1481" dy="817" grid="0" gridSize="10" guides="0" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="240" pageHeight="100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;strokeColor=light-dark(#000000,#00CC00);" value="1. The expenses folder with subfolder of Sparkasse and PDFs" vertex="1">
+          <mxGeometry height="40" width="280" x="80" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-2" parent="1" style="shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;shapeInside=1;fixedSize=1;strokeColor=light-dark(#000000,#00CC00);fontStyle=1;fontSize=14;" value="What should the repo already have:" vertex="1">
+          <mxGeometry height="40" width="360" x="40" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-15" edge="1" parent="1" source="43NDLa2ZJ0yaH3byCsQQ-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="43NDLa2ZJ0yaH3byCsQQ-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;strokeColor=light-dark(#000000,#00CC00);" value="2. Parser of Sparkasse PDFs that returns the dataframe" vertex="1">
+          <mxGeometry height="40" width="280" x="80" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-5" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;dashed=1;dashPattern=12 12;strokeColor=default;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Parser:&lt;/h1&gt;&lt;p&gt;Under the folder Parser there should be sparkasse_parser.py that does the following:&lt;/p&gt;&lt;p&gt;while running python sparkasse_parser.py&lt;/p&gt;&lt;p&gt;it returns the dataframe on terminal with the columns:&lt;/p&gt;&lt;p&gt;date&lt;/p&gt;&lt;p&gt;amount&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;currency&lt;/span&gt;&lt;/p&gt;&lt;p&gt;description&lt;/p&gt;&lt;p&gt;place&lt;/p&gt;&lt;p&gt;bank (sparkasse)&lt;/p&gt;" vertex="1">
+          <mxGeometry height="340" width="240" x="80" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-8" parent="1" style="shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;shapeInside=1;fixedSize=1;strokeColor=light-dark(#000000,#5F30CC);fontStyle=1;fontSize=14;" value="How the project works:" vertex="1">
+          <mxGeometry height="40" width="360" x="440" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-11" edge="1" parent="1" source="43NDLa2ZJ0yaH3byCsQQ-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="43NDLa2ZJ0yaH3byCsQQ-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;strokeColor=light-dark(#000000,#5F30CC);" value="1. Local folder - expenses" vertex="1">
+          <mxGeometry height="40" width="280" x="480" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-14" edge="1" parent="1" source="43NDLa2ZJ0yaH3byCsQQ-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="43NDLa2ZJ0yaH3byCsQQ-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;strokeColor=light-dark(#000000,#5F30CC);" value="2. Prefect sensor" vertex="1">
+          <mxGeometry height="40" width="280" x="480" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-17" edge="1" parent="1" source="43NDLa2ZJ0yaH3byCsQQ-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="43NDLa2ZJ0yaH3byCsQQ-16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;strokeColor=light-dark(#000000,#5F30CC);" value="3.&amp;nbsp; Parser" vertex="1">
+          <mxGeometry height="40" width="280" x="480" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-13" edge="1" parent="1" source="43NDLa2ZJ0yaH3byCsQQ-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.583;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="43NDLa2ZJ0yaH3byCsQQ-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-16" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;strokeColor=light-dark(#000000,#5F30CC);" value="4.&amp;nbsp; DuckDB silver_layer" vertex="1">
+          <mxGeometry height="40" width="280" x="480" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-18" parent="1" style="shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;shapeInside=1;fixedSize=1;strokeColor=light-dark(#000000,#CC36AC);fontStyle=1;fontSize=14;" value="Agenting workflow:" vertex="1">
+          <mxGeometry height="40" width="360" x="840" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-19" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;strokeColor=light-dark(#000000,#CC36AC);" value="1. Agent N1 checks on loop in every 30 minutes if there is a new folder under expenses folder" vertex="1">
+          <mxGeometry height="40" width="280" x="880" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-21" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;dashed=1;dashPattern=12 12;strokeColor=default;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Agent N1:&lt;/h1&gt;&lt;p&gt;If there is a new folder under &#39;expenses&#39; it should:&lt;/p&gt;&lt;p&gt;1) examine the first pdf file,&lt;/p&gt;&lt;p&gt;2) come up with the strategy to parse,&lt;/p&gt;&lt;p&gt;3) create a file &#39;new_bank_parser.py&#39; (new folder name)&lt;/p&gt;&lt;p&gt;4) create a code for parsing the pdfs of that bank&lt;/p&gt;&lt;p&gt;5) validate the results?? if the code does not return column values, rewrite a new parser logic.&lt;/p&gt;" vertex="1">
+          <mxGeometry height="280" width="230" x="1200" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-23" edge="1" parent="1" source="43NDLa2ZJ0yaH3byCsQQ-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.071;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="43NDLa2ZJ0yaH3byCsQQ-21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-24" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;strokeColor=light-dark(#000000,#CC36AC);" value="2. Same agent should create new sensor that detects new bank pdfs" vertex="1">
+          <mxGeometry height="40" width="280" x="880" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="43NDLa2ZJ0yaH3byCsQQ-25" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;strokeColor=light-dark(#000000,#CC36AC);" value="3. New bank PDFs go to a new DuckDB table" vertex="1">
+          <mxGeometry height="40" width="280" x="880" y="320" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
