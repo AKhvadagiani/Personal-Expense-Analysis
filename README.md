@@ -42,3 +42,8 @@ Run this to run the prefect flow and start the UI:
 The flow will check the `expenses/sparkasse` folder for new PDFs,
 parse them, and import the transactions into the sqlite database.
 You can monitor the progress and status of the flow in the Prefect UI.
+
+Next steps:
+Agent should check if there is a new folder under expenses,
+if so, inspect the availabe first pdf if anything exists there and generate a new parser and new flow for it.
+same as for sparkasse
