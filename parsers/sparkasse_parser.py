@@ -1,14 +1,15 @@
 ﻿"""Parse Hamburger Sparkasse EUR statements into a pandas DataFrame."""
 import argparse
+from contextlib import closing
 from datetime import datetime
 from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 import re
+import sqlite3
 
 import pandas as pd
 import pdfplumber
-import duckdb
 
 COLUMNS = ['transaction date', 'expense amount', 'currency', 'expense description', 'location', 'bank']
 AMOUNT = r'[+-]?(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}'
@@ -16,7 +17,7 @@ TRANSACTION = re.compile(rf'^(\d{{2}}\.\d{{2}}\.\d{{4}})\s*(.+?)\s+({AMOUNT})$')
 BALANCE = re.compile(rf'^(Kontostand am.*?|Übertrag:)\s+({AMOUNT})$')
 HEADER = 'Datum Erläuterung Betrag EUR'
 DEFAULT_DIRECTORY = Path(__file__).resolve().parents[1] / 'expenses' / 'sparkasse'
-DEFAULT_DATABASE = Path(__file__).resolve().parents[1] / 'data' / 'database' / 'expenses.duckdb'
+DEFAULT_DATABASE = Path(__file__).resolve().parents[1] / 'data' / 'database' / 'expenses.sqlite'
 
 
 def money(value: str) -> Decimal:
@@ -87,7 +88,8 @@ class SparkasseParser:
                 description.clear()
 
             for line in body.splitlines():
-                line = line.strip()
+                # PDF extraction can split the two digits of the booking day.
+                line = re.sub(r'^(\d)\s+(\d\.\d{2}\.\d{4})', r'\1\2', line.strip())
                 if not line:
                     continue
                 balance = BALANCE.fullmatch(line)
@@ -128,52 +130,71 @@ class SparkasseParser:
             return self.parse([page.extract_text() or '' for page in pdf.pages])
 
 
+def create_expense_tables(connection: sqlite3.Connection) -> None:
+    connection.execute('''
+        CREATE TABLE IF NOT EXISTS sparkasse_tranasctions (
+            "transaction date" TEXT NOT NULL,
+            "expense amount" TEXT NOT NULL,
+            currency TEXT NOT NULL,
+            "expense description" TEXT NOT NULL,
+            location TEXT,
+            bank TEXT NOT NULL,
+            source_file TEXT NOT NULL
+        )
+    ''')
+    if 'source_file' not in {column[1] for column in connection.execute(
+        'PRAGMA table_info(sparkasse_tranasctions)'
+    )}:
+        connection.execute('ALTER TABLE sparkasse_tranasctions ADD COLUMN source_file TEXT')
+    connection.execute('''
+        CREATE TABLE IF NOT EXISTS sparkasse_imports (
+            pdf_sha256 TEXT NOT NULL,
+            source_file TEXT NOT NULL,
+            row_count INTEGER NOT NULL,
+            imported_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (pdf_sha256, source_file)
+        )
+    ''')
+
+
 def write_expenses(frame: pd.DataFrame, source_pdf: Path,
-                   database: Path = DEFAULT_DATABASE) -> int:
+                   database: Path = DEFAULT_DATABASE, *, match_filename: bool = False) -> int:
     """Append a complete statement atomically, skipping already imported PDFs.
 
-    Track file content separately so identical legitimate transactions within
-    a statement are preserved while rerunning the script does not duplicate it.
+    Manual imports match by content hash. Scheduled imports match by filename.
     """
     digest = sha256(source_pdf.read_bytes()).hexdigest()
     database.parent.mkdir(parents=True, exist_ok=True)
-    with duckdb.connect(str(database)) as connection:
-        connection.execute('BEGIN TRANSACTION')
-        try:
-            connection.execute('''
-                CREATE TABLE IF NOT EXISTS sparkasse_tranasctions (
-                    "transaction date" DATE,
-                    "expense amount" DECIMAL(18, 2),
-                    currency VARCHAR,
-                    "expense description" VARCHAR,
-                    location VARCHAR,
-                    bank VARCHAR
-                )
-            ''')
-            connection.execute('''
-                CREATE TABLE IF NOT EXISTS sparkasse_imports (
-                    pdf_sha256 VARCHAR PRIMARY KEY,
-                    source_file VARCHAR NOT NULL,
-                    row_count BIGINT NOT NULL,
-                    imported_at TIMESTAMP DEFAULT current_timestamp
-                )
-            ''')
-            exists = connection.execute(
-                'SELECT 1 FROM sparkasse_imports WHERE pdf_sha256 = ?', [digest]
-            ).fetchone()
-            if exists:
-                connection.execute('COMMIT')
-                return 0
-            connection.register('parsed_expenses', frame[COLUMNS])
-            connection.execute('INSERT INTO sparkasse_tranasctions BY NAME SELECT * FROM parsed_expenses')
-            connection.execute(
-                'INSERT INTO sparkasse_imports (pdf_sha256, source_file, row_count) VALUES (?, ?, ?)',
-                [digest, source_pdf.name, len(frame)],
-            )
-            connection.execute('COMMIT')
-        except Exception:
-            connection.execute('ROLLBACK')
-            raise
+    with closing(sqlite3.connect(database)) as connection, connection:
+        connection.execute('BEGIN IMMEDIATE')
+        create_expense_tables(connection)
+        match_column, match_value = (
+            ('source_file', source_pdf.name) if match_filename else ('pdf_sha256', digest)
+        )
+        if connection.execute(
+            f'SELECT 1 FROM sparkasse_imports WHERE {match_column} = ?', (match_value,)
+        ).fetchone():
+            return 0
+
+        rows = (
+            (date.date().isoformat(), format(amount, '.2f'), currency, description, location, bank,
+             source_pdf.name)
+            for date, amount, currency, description, location, bank
+            in frame[COLUMNS].itertuples(index=False, name=None)
+        )
+        connection.executemany(
+            '''
+            INSERT INTO sparkasse_tranasctions (
+                "transaction date", "expense amount", currency, "expense description",
+                location, bank, source_file
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            ''',
+            rows,
+        )
+        connection.execute(
+            'INSERT INTO sparkasse_imports (pdf_sha256, source_file, row_count) VALUES (?, ?, ?)',
+            (digest, source_pdf.name, len(frame)),
+        )
     return len(frame)
 
 
