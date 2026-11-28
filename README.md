@@ -35,3 +35,10 @@ and import the transactions into the `sparkasse_transactions` table.
 
 Prefect should process partitions one by one, if I have 10 new files, check N1, exists - skip, check N2, not exists - 
 parse and add it to the database.
+
+Where are we at rn:
+Run this to run the prefect flow and start the UI:
+ .\start_prefect.ps1
+The flow will check the `expenses/sparkasse` folder for new PDFs,
+parse them, and import the transactions into the sqlite database.
+You can monitor the progress and status of the flow in the Prefect UI.
