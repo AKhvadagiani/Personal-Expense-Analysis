@@ -11,7 +11,7 @@ import sqlite3
 import pandas as pd
 import pdfplumber
 
-COLUMNS = ['transaction date', 'expense amount', 'currency', 'expense description', 'location', 'bank']
+COLUMNS = ['transaction_date', 'expense_amount', 'currency', 'expense_description', 'location', 'bank']
 AMOUNT = r'[+-]?(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}'
 TRANSACTION = re.compile(rf'^(\d{{2}}\.\d{{2}}\.\d{{4}})\s*(.+?)\s+({AMOUNT})$')
 BALANCE = re.compile(rf'^(Kontostand am.*?|Übertrag:)\s+({AMOUNT})$')
@@ -77,10 +77,10 @@ class SparkasseParser:
                 date, label, amount = current.groups()
                 details = ' '.join(description)
                 page_records.append({
-                    'transaction date': datetime.strptime(date, '%d.%m.%Y'),
-                    'expense amount': money(amount),
+                    'transaction_date': datetime.strptime(date, '%d.%m.%Y'),
+                    'expense_amount': money(amount),
                     'currency': 'EUR',
-                    'expense description': ' '.join(filter(None, (label, details))),
+                    'expense_description': ' '.join(filter(None, (label, details))),
                     'location': extract_location(details),
                     'bank': self.bank,
                 })
@@ -113,7 +113,7 @@ class SparkasseParser:
                     raise ValueError('Missing opening balance')
             elif opening != previous_balance:
                 raise ValueError(f'Carry-forward mismatch on page {page_number}')
-            total = sum((row['expense amount'] for row in page_records), Decimal(0))
+            total = sum((row['expense_amount'] for row in page_records), Decimal(0))
             if opening + total != closing:
                 raise ValueError(f'Balance reconciliation failed on page {page_number}')
             previous_balance = closing
@@ -122,7 +122,7 @@ class SparkasseParser:
         if previous_balance is None or not closed:
             raise ValueError('Incomplete statement: missing closing balance')
         frame = pd.DataFrame.from_records(records, columns=COLUMNS)
-        frame['transaction date'] = pd.to_datetime(frame['transaction date'])
+        frame['transaction_date'] = pd.to_datetime(frame['transaction_date'])
         return frame
 
     def parse_pdf(self, path: str | Path) -> pd.DataFrame:
@@ -133,18 +133,25 @@ class SparkasseParser:
 def create_expense_tables(connection: sqlite3.Connection) -> None:
     connection.execute('''
         CREATE TABLE IF NOT EXISTS sparkasse_tranasctions (
-            "transaction date" TEXT NOT NULL,
-            "expense amount" TEXT NOT NULL,
+            transaction_date TEXT NOT NULL,
+            expense_amount TEXT NOT NULL,
             currency TEXT NOT NULL,
-            "expense description" TEXT NOT NULL,
+            expense_description TEXT NOT NULL,
             location TEXT,
             bank TEXT NOT NULL,
             source_file TEXT NOT NULL
         )
     ''')
-    if 'source_file' not in {column[1] for column in connection.execute(
+    columns = {column[1] for column in connection.execute(
         'PRAGMA table_info(sparkasse_tranasctions)'
-    )}:
+    )}
+    for name in ('transaction_date', 'expense_amount', 'expense_description'):
+        legacy_name = name.replace('_', ' ')
+        if legacy_name in columns:
+            connection.execute(
+                f'ALTER TABLE sparkasse_tranasctions RENAME COLUMN "{legacy_name}" TO {name}'
+            )
+    if 'source_file' not in columns:
         connection.execute('ALTER TABLE sparkasse_tranasctions ADD COLUMN source_file TEXT')
     connection.execute('''
         CREATE TABLE IF NOT EXISTS sparkasse_imports (
@@ -185,7 +192,7 @@ def write_expenses(frame: pd.DataFrame, source_pdf: Path,
         connection.executemany(
             '''
             INSERT INTO sparkasse_tranasctions (
-                "transaction date", "expense amount", currency, "expense description",
+                transaction_date, expense_amount, currency, expense_description,
                 location, bank, source_file
             ) VALUES (?, ?, ?, ?, ?, ?, ?)
             ''',
